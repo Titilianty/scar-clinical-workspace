@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCAR Clinical Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ai.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand"><span class="brand-mark">S</span><span>SCAR Clinical Workspace</span></div>
+      <div class="header-meta"><span class="status-dot"></span> Draft assessment <span id="today"></span></div>
+    </header>
+
+    <main class="shell">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Clinical decision support</p>
+          <h1>Structured adverse-reaction assessment</h1>
+          <p>Capture the reaction timeline, clinical signs, laboratory findings, and a reproducible scoring review.</p>
+        </div>
+        <div class="sample-actions" aria-label="Load example records">
+          <span>Load prepared example</span>
+          <button class="secondary" id="dressExample" type="button"><i data-lucide="clipboard-plus"></i>DRESS</button>
+          <button class="secondary" id="sjsExample" type="button"><i data-lucide="layers-2"></i>SJS/TEN</button>
+          <button class="icon-button" id="clearForm" type="button" title="Clear form" aria-label="Clear form"><i data-lucide="rotate-ccw"></i></button>
+        </div>
+      </section>
+
+      <nav class="progress" aria-label="Assessment sections">
+        <a href="#patient"><b>1</b> Patient &amp; timeline</a>
+        <a href="#clinical"><b>2</b> Presentation</a>
+        <a href="#laboratory"><b>3</b> Laboratory</a>
+        <a href="#assessment"><b>4</b> Assessment</a>
+      </nav>
+
+      <section class="ai-intake" aria-labelledby="ai-intake-title">
+        <div class="ai-intake-heading"><div><p class="eyebrow">AI-assisted intake</p><h2 id="ai-intake-title">Extract a consultation note into the form</h2><p>Paste an unstructured clinical note. The AI proposes structured fields for clinician review; it does not diagnose or replace scoring review.</p></div><i data-lucide="brain-circuit"></i></div>
+        <textarea id="rawNote" rows="7" placeholder="Paste a de-identified consultation note, referral, or emergency record here..."></textarea>
+        <div class="ai-intake-actions"><span id="aiStatus" role="status">Uses the local AI endpoint when configured.</span><button class="primary" id="extractAi" type="button"><i data-lucide="wand-sparkles"></i>Extract with AI</button></div>
+      </section>
+
+      <div class="workspace">
+        <form id="scarForm">
+          <section id="patient" class="form-section">
+            <div class="section-heading"><span class="section-number">01</span><div><h2>Basic information &amp; timeline</h2><p>Index day is the first day of rash, blistering, or mucosal erosion.</p></div></div>
+            <div class="field-grid four">
+              <label>Patient name<input id="patientName" placeholder="e.g. Jane Doe" /></label>
+              <label>Patient ID<input id="patientId" placeholder="e.g. B987654321" /></label>
+              <label>Index day<input id="indexDay" type="date" /></label>
+              <label>Prodrome onset<input id="prodromeDay" type="date" /></label>
+            </div>
+            <div class="table-heading"><h3>Suspected culprit drugs</h3><button class="text-button" id="addDrug" type="button"><i data-lucide="plus"></i>Add medication</button></div>
+            <div class="drug-table-wrap"><table class="drug-table"><thead><tr><th>Drug / dose / frequency</th><th>Indication</th><th>Start date</th><th>Stop date</th><th>Delay</th><th></th></tr></thead><tbody id="drugRows"></tbody></table></div>
+          </section>
+
+          <section id="clinical" class="form-section">
+            <div class="section-heading"><span class="section-number">02</span><div><h2>Clinical presentation</h2><p>Record observed findings. Leave a field blank when not provided.</p></div></div>
+            <div class="field-grid four">
+              <label>Maximum temperature (C)<input id="temp" type="number" step="0.1" min="20" max="45" placeholder="39.2" /></label>
+              <label>Blood pressure<input id="bp" placeholder="120/80" /></label>
+              <label>Heart rate (bpm)<input id="hr" type="number" min="0" placeholder="96" /></label>
+              <label>Detachment BSA (%)<input id="bsa" type="number" min="0" max="100" step="1" placeholder="0" /></label>
+            </div>
+            <div class="split-grid">
+              <fieldset><legend>Skin morphology</legend><div class="check-grid"><label><input name="morphology" type="checkbox" value="Macules" />Macules</label><label><input name="morphology" type="checkbox" value="Target / atypical target" />Target / atypical target</label><label><input name="morphology" type="checkbox" value="Pustules" />Pustules</label><label><input name="morphology" type="checkbox" value="Purpura" />Purpura</label><label><input name="morphology" type="checkbox" value="Maculopapular rash" />Maculopapular rash</label><label><input id="facialEdema" type="checkbox" />Facial edema</label></div></fieldset>
+              <fieldset><legend>Mucosal involvement</legend><div class="check-grid"><label><input id="oral" type="checkbox" />Oral / lips</label><label><input id="ocular" type="checkbox" />Ocular</label><label><input id="genitourinary" type="checkbox" />Genitourinary</label><label><input id="nikolsky" type="checkbox" />Positive Nikolsky sign</label></div></fieldset>
+            </div>
+            <div class="field-grid three">
+              <label>Lymphadenopathy<select id="lymph"><option value="unknown">Not provided</option><option value="none">No</option><option value="one">Yes, one site</option><option value="two">Yes, at least two sites</option></select></label>
+              <label>Rash BSA (%)<input id="rashBsa" type="number" min="0" max="100" placeholder="e.g. 60" /></label>
+              <label>Clinical notes<input id="clinicalNote" placeholder="Distribution, pain, erosions..." /></label>
+            </div>
+          </section>
+
+          <section id="laboratory" class="form-section">
+            <div class="section-heading"><span class="section-number">03</span><div><h2>Laboratory &amp; pathology</h2><p>Values use conventional units. Organ involvement is calculated from provided values.</p></div></div>
+            <div class="field-grid four">
+              <label>WBC (/uL)<input id="wbc" type="number" min="0" placeholder="12000" /></label>
+              <label>Absolute eosinophils (/uL)<input id="eos" type="number" min="0" placeholder="1800" /></label>
+              <label>Neutrophils (/uL)<input id="neutrophils" type="number" min="0" placeholder="13600" /></label>
+              <label>CRP (mg/L)<input id="crp" type="number" min="0" step="0.1" placeholder="Not provided" /></label>
+              <label>AST (U/L)<input id="ast" type="number" min="0" placeholder="150" /></label>
+              <label>ALT (U/L)<input id="alt" type="number" min="0" placeholder="280" /></label>
+              <label>BUN (mg/dL)<input id="bun" type="number" min="0" step="0.1" placeholder="Not provided" /></label>
+              <label>Creatinine (mg/dL)<input id="creatinine" type="number" min="0" step="0.1" placeholder="0.8" /></label>
+            </div>
+            <div class="split-grid compact"><fieldset><legend>Hematology</legend><label><input id="atypical" type="checkbox" />Atypical lymphocytes present</label></fieldset><fieldset><legend>Skin biopsy</legend><div class="inline-fields"><label><input id="biopsyDone" type="checkbox" />Biopsy performed</label><input id="biopsyResult" placeholder="Result, if available" /></div></fieldset></div>
+          </section>
+
+          <section id="assessment" class="form-section">
+            <div class="section-heading"><span class="section-number">04</span><div><h2>Diagnosis &amp; scoring review</h2><p>Scores are derived from the recorded fields and supplementary review inputs.</p></div></div>
+            <div class="assessment-controls">
+              <label>Assessment pathway<select id="pathway"><option value="dress">RegiSCAR DRESS</option><option value="alden">ALDEN SJS/TEN</option></select></label>
+              <label>Most suspicious drug<select id="suspiciousDrug"></select></label>
+              <button class="primary" id="calculate" type="button"><i data-lucide="calculator"></i>Calculate assessment</button>
+            </div>
+            <div id="aldenInputs" class="supplemental hidden">
+              <h3>ALDEN review inputs</h3><div class="field-grid three"><label>Drug present on index day<select id="drugPresent"><option value="0">Yes (0)</option><option value="-3">No (-3)</option></select></label><label>Prior exposure<select id="priorExposure"><option value="0">No / unknown (0)</option><option value="2">Compatible prior exposure (+2)</option><option value="-2">Excluded (-2)</option></select></label><label>Dechallenge<select id="dechallenge"><option value="0">Unknown (0)</option><option value="1">Compatible (+1)</option><option value="-1">Incompatible (-1)</option></select></label><label>Drug notoriety<select id="notoriety"><option value="0">Unknown / no signal (0)</option><option value="1">Suspected (+1)</option><option value="2">High risk (+2)</option><option value="-1">No known association (-1)</option></select></label><label>Alternative causes<select id="otherCauses"><option value="1">None identified (+1)</option><option value="0">Not assessed (0)</option><option value="-1">Possible (-1)</option><option value="-2">Likely (-2)</option></select></label></div>
+            </div>
+          </section>
+        </form>
+
+        <aside class="review-panel">
+          <div class="review-heading"><div><p class="eyebrow">Live output</p><h2>Assessment summary</h2></div><i data-lucide="file-check-2"></i></div>
+          <div id="result" class="empty-result"><i data-lucide="clipboard-list"></i><p>Complete the record, then calculate the assessment.</p></div>
+          <div class="prompt-panel"><div class="prompt-title"><i data-lucide="sparkles"></i><span>AI extraction prompt</span></div><p>Act as a specialized Dermatologist/Immunologist. Extract relevant information into the SCAR template. Mark unavailable information as Not Provided (N/A), then calculate the applicable score.</p></div>
+          <p class="disclaimer"><i data-lucide="shield-alert"></i>Decision support only. Verify all findings and management decisions with a qualified clinician.</p>
+        </aside>
+      </div>
+    </main>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
